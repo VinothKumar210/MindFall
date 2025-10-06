@@ -91,10 +91,10 @@ Preferred communication style: Simple, everyday language.
 
 ### AI Integration
 
-**OpenAI Integration:**
-- Using GPT-5 model for question generation and semantic answer validation
+**Google Gemini Integration:**
+- Using Gemini 1.5 Flash model for question generation and semantic answer validation
 - JSON response format for structured output
-- Blueprint integration for secure API key management
+- GEMINI_API_KEY environment variable for secure API key management
 
 **AI Services:**
 - **Question Generation**: Generates 15 questions from input text
@@ -159,3 +159,9 @@ Preferred communication style: Simple, everyday language.
 - Added loading state and error handling with fallback to demo questions
 - Fixed query key format to properly include sessionId in API requests
 - Added comprehensive error handling for session fetch failures
+
+**AI Integration Update:**
+- Migrated from OpenAI to Google Gemini AI (Gemini 1.5 Flash model)
+- Updated all AI service calls to use Gemini API
+- Configured GEMINI_API_KEY for API authentication
+- Maintained full compatibility with existing question generation and validation features
