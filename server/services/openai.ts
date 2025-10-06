@@ -1,8 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { Question } from "../../shared/schema.js";
 
-// Note that the newest Gemini model series is "gemini-2.0-flash-exp" 
-// Updated from the outdated "gemini-1.5-flash" which was causing 404 errors
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 export async function generateQuestions(
@@ -45,7 +43,7 @@ Respond with valid JSON in this exact format:
 
   try {
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.0-flash-exp",
+      model: "gemini-1.5-flash",
       generationConfig: {
         responseMimeType: "application/json",
       },
@@ -87,7 +85,7 @@ export async function validateSemanticAnswer(
 ): Promise<boolean> {
   try {
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.0-flash-exp",
+      model: "gemini-1.5-flash",
       generationConfig: {
         responseMimeType: "application/json",
       },
