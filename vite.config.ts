@@ -21,4 +21,9 @@ export default defineConfig(({ mode }) => ({
     outDir: path.resolve(__dirname, "dist/public"),
     emptyOutDir: true,
   },
+  server: {
+    host: "0.0.0.0", // required for Replit or Docker
+    port: 5173, // you can use 3000 too if needed
+    allowedHosts: ["all"], // allow all hosts (or specific ones)
+  },
 }));
