@@ -1,11 +1,11 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Zap, Trophy, Brain, Target, Sparkles, ArrowRight } from "lucide-react";
 import heroGame from "@/assets/hero-game.jpg";
 
 const Index = () => {
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation();
 
   return (
     <div className="min-h-screen">
@@ -36,8 +36,9 @@ const Index = () => {
             <Button
               variant="hero"
               size="xl"
-              onClick={() => navigate("/input")}
+              onClick={() => setLocation("/input")}
               className="group"
+              data-testid="button-start-playing"
             >
               Start Playing
               <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
@@ -150,8 +151,9 @@ const Index = () => {
         <Button
           variant="hero"
           size="xl"
-          onClick={() => navigate("/input")}
+          onClick={() => setLocation("/input")}
           className="group"
+          data-testid="button-start-game"
         >
           Start Your First Game
           <Sparkles className="w-6 h-6 group-hover:rotate-12 transition-transform" />
