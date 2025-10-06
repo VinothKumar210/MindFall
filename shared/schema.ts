@@ -4,7 +4,7 @@ import { z } from "zod";
 export const questionSchema = z.object({
   id: z.number(),
   question: z.string(),
-  options: z.array(z.string()).length(4),
+  options: z.array(z.string()),
   answer: z.string(),
   explanation: z.string(),
 });
@@ -22,8 +22,11 @@ export const gameSessionSchema = z.object({
   score: z.number().default(0),
   lives: z.number().default(3),
   combo: z.number().default(0),
+  maxCombo: z.number().default(0),
   xp: z.number().default(0),
   coins: z.number().default(0),
+  answeredCount: z.number().default(0),
+  correctCount: z.number().default(0),
   createdAt: z.date(),
 });
 
@@ -33,8 +36,11 @@ export const insertGameSessionSchema = gameSessionSchema.omit({
   score: true,
   lives: true,
   combo: true,
+  maxCombo: true,
   xp: true,
   coins: true,
+  answeredCount: true,
+  correctCount: true,
 }).extend({
   textInput: z.string().min(50, "Text must be at least 50 characters"),
   gameMode: z.enum(["option", "typing"]),

@@ -21,8 +21,11 @@ export class MemStorage implements IStorage {
       score: 0,
       lives: 3,
       combo: 0,
+      maxCombo: 0,
       xp: 0,
       coins: 0,
+      answeredCount: 0,
+      correctCount: 0,
       createdAt: new Date(),
     };
     
