@@ -8,9 +8,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), mode === "development" && componentTagger()].filter(
-    Boolean,
-  ),
+  plugins: [
+    react(),
+    mode === "development" && componentTagger(), // only in dev
+  ].filter(Boolean),
+
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./client/src"),
@@ -18,16 +20,31 @@ export default defineConfig(({ mode }) => ({
       "@assets": path.resolve(__dirname, "./client/src/assets"),
     },
   },
+
   root: path.resolve(__dirname, "client"),
+
   build: {
     outDir: path.resolve(__dirname, "dist/public"),
     emptyOutDir: true,
   },
+
   server: {
     host: "0.0.0.0",
     port: 5173,
-    allowedHosts: ["all"], 
+    strictPort: true,
+    allowedHosts: [
+      "localhost",
+      "127.0.0.1",
+      ".replit.dev", // ✅ allows all replit subdomains
+      ".repl.co",
+      ".repl.run",
+    ],
     proxy: {
+      // if your frontend calls your backend (Express)
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
       "/socket.io": {
         target: "ws://localhost:3000",
         ws: true,
