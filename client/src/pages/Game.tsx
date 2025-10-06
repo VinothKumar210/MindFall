@@ -14,6 +14,7 @@ interface Question {
   explanation: string;
   y: number;
   speed: number;
+  xPosition: number;
 }
 
 const Game = () => {
@@ -36,6 +37,11 @@ const Game = () => {
     enabled: !!sessionId,
   });
 
+  // Helper function to generate random X position
+  const getRandomXPosition = () => {
+    return 10 + Math.random() * 80;
+  };
+
   // Demo questions for testing (fallback)
   const demoQuestions = [
     {
@@ -45,7 +51,8 @@ const Game = () => {
       answer: "B",
       explanation: "Mitochondria generate ATP, the cell's energy currency.",
       y: 0,
-      speed: 0.5,
+      speed: 0.2,
+      xPosition: getRandomXPosition(),
     },
     {
       id: 2,
@@ -53,8 +60,9 @@ const Game = () => {
       options: ["A. Newton", "B. Einstein", "C. Galileo", "D. Tesla"],
       answer: "A",
       explanation: "Isaac Newton discovered gravity when observing a falling apple.",
-      y: -150,
-      speed: 0.5,
+      y: -350,
+      speed: 0.2,
+      xPosition: getRandomXPosition(),
     },
     {
       id: 3,
@@ -62,8 +70,9 @@ const Game = () => {
       options: ["A. Oxygen", "B. CO2", "C. Nitrogen", "D. Hydrogen"],
       answer: "A",
       explanation: "Plants release oxygen during photosynthesis.",
-      y: -300,
-      speed: 0.5,
+      y: -700,
+      speed: 0.2,
+      xPosition: getRandomXPosition(),
     },
   ];
 
@@ -76,8 +85,9 @@ const Game = () => {
         options: q.options,
         answer: q.answer,
         explanation: q.explanation,
-        y: index * -150,
-        speed: 0.5,
+        y: index * -350,
+        speed: 0.2,
+        xPosition: getRandomXPosition(),
       }));
       setQuestions(transformedQuestions);
     } else if ((!sessionId || isError) && !isLoading) {
@@ -106,7 +116,7 @@ const Game = () => {
               return newLives;
             });
             setCombo(0);
-            return { ...q, y: -150, speed: q.speed + 0.05 };
+            return { ...q, y: -350, speed: q.speed + 0.02, xPosition: getRandomXPosition() };
           }
           
           return { ...q, y: newY };
@@ -262,10 +272,14 @@ const Game = () => {
         {questions.map((q) => (
           <div
             key={q.id}
-            className={`absolute left-1/2 -translate-x-1/2 w-full max-w-2xl transition-all duration-300 ${
+            className={`absolute w-full max-w-md transition-all duration-300 ${
               answeredQuestions.includes(q.id) ? "opacity-30 scale-95" : "raindrop-question"
             }`}
-            style={{ top: `${q.y}px` }}
+            style={{ 
+              top: `${q.y}px`,
+              left: `${q.xPosition}%`,
+              transform: 'translateX(-50%)'
+            }}
             data-testid={`question-${q.id}`}
           >
             <div className="relative mx-4 group">
@@ -275,16 +289,16 @@ const Game = () => {
                 <span className="text-xs font-bold text-primary/80">Q{q.id}</span>
               </div>
               
-              {/* Main question card with raindrop styling */}
-              <div className="relative bg-gradient-to-br from-card via-card to-primary/5 border-2 border-primary rounded-3xl p-6 
+              {/* Main question card with teardrop styling */}
+              <div className="water-droplet relative bg-gradient-to-br from-card via-card to-primary/5 border-2 border-primary p-6 
                             shadow-[0_0_30px_rgba(59,130,246,0.3)] 
                             backdrop-blur-sm
                             hover:shadow-[0_0_50px_rgba(59,130,246,0.5)]
                             transition-all duration-300
-                            before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-br before:from-primary/10 before:to-transparent before:opacity-0 hover:before:opacity-100 before:transition-opacity before:pointer-events-none
+                            before:absolute before:inset-0 before:bg-gradient-to-br before:from-primary/10 before:to-transparent before:opacity-0 hover:before:opacity-100 before:transition-opacity before:pointer-events-none
                             overflow-hidden">
                 {/* Animated shimmer effect */}
-                <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-3xl">
+                <div className="absolute inset-0 pointer-events-none overflow-hidden">
                   <div className="absolute w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full animate-shimmer" />
                 </div>
                 
