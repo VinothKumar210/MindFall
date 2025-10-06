@@ -53,28 +53,56 @@ Preferred communication style: Simple, everyday language.
 - Production mode compiles and runs optimized build
 
 **Architecture Pattern:**
-- Minimal backend currently implemented - routes registered but not yet populated
+- RESTful API with 4 main endpoints for game functionality
 - Vite middleware integration for development with HMR support
 - Static file serving for production builds
-- Prepared for API route expansion in `/server/routes.ts`
+- Request/response logging middleware for API monitoring
+
+**API Endpoints:**
+- `POST /api/generate-questions` - Generate questions from text and create game session
+- `POST /api/validate-answer` - Validate user answers (with AI semantic checking for typing mode)
+- `GET /api/session/:id` - Retrieve game session data
+- `POST /api/end-game/:id` - Calculate and return final game statistics
 
 **Development vs Production:**
 - Development: Vite dev server with middleware mode and HMR
 - Production: Static file serving from dist/public directory
-- Request/response logging middleware for API monitoring
 
 ### Data Storage
 
 **Current Implementation:**
-- No database configured yet
-- Shared schema defined using Zod for validation (currently empty)
-- Application ready for database integration (likely Postgres with an ORM)
+- In-memory storage using MemStorage class
+- Shared schema defined using Zod for validation in `shared/schema.ts`
+- Session-based game state management
 
-**Expected Data Models:**
-- User study materials/notes
-- Generated questions with answers and explanations
-- User game sessions and scores
-- Potentially user profiles and progress tracking
+**Data Models:**
+- **Question**: id, question text, options array (4 for option mode, 0 for typing mode), answer, explanation
+- **GameSession**: id, textInput, questions array, gameMode (option/typing), score, lives, combo, maxCombo, xp, coins, answeredCount, correctCount, createdAt
+- **ValidateAnswer**: sessionId, questionId, userAnswer, gameMode
+- **AnswerResult**: correct, score, streak, xp, coins, correctAnswer (optional), explanation (optional)
+
+**Game Logic:**
+- Base score: 10 points per correct answer
+- Combo multiplier: increases every 3 consecutive correct answers
+- XP gain: 10 XP × combo multiplier
+- Coins gain: combo multiplier ÷ 2 (rounded down)
+- Lives: start with 3, lose 1 per wrong answer
+- Accuracy: calculated from correctCount / answeredCount
+
+### AI Integration
+
+**OpenAI Integration:**
+- Using GPT-5 model for question generation and semantic answer validation
+- JSON response format for structured output
+- Blueprint integration for secure API key management
+
+**AI Services:**
+- **Question Generation**: Generates 15 questions from input text
+  - Option mode: 4 multiple-choice options (A, B, C, D)
+  - Typing mode: Short-answer questions with semantic validation
+- **Semantic Answer Validation**: AI-powered similarity checking for typing mode
+  - Accepts alternative phrasings and minor spelling mistakes
+  - Fallback to exact match if AI validation fails
 
 ### Authentication & Authorization
 
@@ -84,6 +112,10 @@ Preferred communication style: Simple, everyday language.
 - Ready for integration of authentication middleware
 
 ### External Dependencies
+
+**Backend:**
+- OpenAI SDK for AI-powered question generation and validation
+- Zod for runtime validation and type safety
 
 **UI & Styling:**
 - Radix UI component primitives for accessible, unstyled components
@@ -108,7 +140,13 @@ Preferred communication style: Simple, everyday language.
 **Theming:**
 - next-themes for dark/light mode support (cyberpunk theme as base)
 
-**Expected Future Integrations:**
-- AI/LLM API for question generation (OpenAI, Anthropic, or similar)
-- Database system (likely Postgres based on typical stack patterns)
-- Potential real-time features for multiplayer or leaderboards
+### Recent Changes (October 6, 2025)
+
+**Backend Implementation:**
+- Implemented complete backend API for MindFall game
+- Added OpenAI integration for AI-powered question generation and semantic answer validation
+- Created data models and storage system for game sessions
+- Built RESTful API with proper error handling and validation
+- Implemented game logic with combo system, XP, and coins
+- Fixed accuracy calculation to use correct answer count (not score-based)
+- Added tracking for maxCombo and answeredCount to prevent client spoofing
