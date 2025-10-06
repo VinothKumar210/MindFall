@@ -150,3 +150,12 @@ Preferred communication style: Simple, everyday language.
 - Implemented game logic with combo system, XP, and coins
 - Fixed accuracy calculation to use correct answer count (not score-based)
 - Added tracking for maxCombo and answeredCount to prevent client spoofing
+
+**Frontend Implementation (Latest):**
+- Fixed question generation from user-provided text (no longer showing only demo questions)
+- Added game mode selection UI to TextInput page (Multiple Choice vs Short Answer)
+- Implemented actual API integration in TextInput page to call /api/generate-questions
+- Updated Game page to fetch questions from API using sessionId from URL
+- Added loading state and error handling with fallback to demo questions
+- Fixed query key format to properly include sessionId in API requests
+- Added comprehensive error handling for session fetch failures
