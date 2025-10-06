@@ -8,7 +8,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), mode === "development" && componentTagger()].filter(
+    Boolean,
+  ),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./client/src"),
@@ -22,8 +24,15 @@ export default defineConfig(({ mode }) => ({
     emptyOutDir: true,
   },
   server: {
-    host: "0.0.0.0", // required for Replit or Docker
-    port: 5173, // you can use 3000 too if needed
-    allowedHosts: ["all"], // allow all hosts (or specific ones)
+    host: "0.0.0.0",
+    port: 5173,
+    allowedHosts: ["all"], 
+    proxy: {
+      "/socket.io": {
+        target: "ws://localhost:3000",
+        ws: true,
+        secure: false,
+      },
+    },
   },
 }));
