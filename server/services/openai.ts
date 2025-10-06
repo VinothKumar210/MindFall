@@ -1,7 +1,8 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import OpenAI from "openai";
 import type { Question } from "../../shared/schema.js";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 export async function generateQuestions(
   text: string,
@@ -42,27 +43,26 @@ Respond with valid JSON in this exact format:
 }`;
 
   try {
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-1.5-flash",
-      generationConfig: {
-        responseMimeType: "application/json",
-      },
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `Generate questions from this text:\n\n${text}` }
+      ],
+      response_format: { type: "json_object" },
     });
 
-    const prompt = `${systemPrompt}\n\nGenerate questions from this text:\n\n${text}`;
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const content = response.text();
+    const content = response.choices[0].message.content;
 
     if (!content) {
-      throw new Error("No content received from Gemini");
+      throw new Error("No content received from OpenAI");
     }
 
     const parsed = JSON.parse(content);
     const questions = Array.isArray(parsed) ? parsed : parsed.questions;
     
     if (!questions || !Array.isArray(questions)) {
-      throw new Error("Invalid response format from Gemini");
+      throw new Error("Invalid response format from OpenAI");
     }
 
     return questions.map((q, index) => ({
@@ -84,27 +84,29 @@ export async function validateSemanticAnswer(
   question: string
 ): Promise<boolean> {
   try {
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-1.5-flash",
-      generationConfig: {
-        responseMimeType: "application/json",
-      },
-    });
-
-    const prompt = `You are an answer validation expert. Compare the user's answer with the correct answer for semantic similarity.
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [
+        { 
+          role: "system", 
+          content: `You are an answer validation expert. Compare the user's answer with the correct answer for semantic similarity.
 Consider the answer correct if it conveys the same meaning, even with different wording.
 Be lenient with minor spelling mistakes or alternative phrasings.
-Respond with valid JSON: { "correct": true } or { "correct": false }
-
-Question: ${question}
+Respond with valid JSON: { "correct": true } or { "correct": false }` 
+        },
+        { 
+          role: "user", 
+          content: `Question: ${question}
 Correct Answer: ${correctAnswer}
 User's Answer: ${userAnswer}
 
-Is the user's answer semantically correct?`;
+Is the user's answer semantically correct?` 
+        }
+      ],
+      response_format: { type: "json_object" },
+    });
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const content = response.text();
+    const content = response.choices[0].message.content;
 
     if (!content) {
       return false;
