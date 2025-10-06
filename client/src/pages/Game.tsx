@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Heart, Zap, Trophy } from "lucide-react";
@@ -15,7 +15,7 @@ interface Question {
 }
 
 const Game = () => {
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [lives, setLives] = useState(3);
   const [score, setScore] = useState(0);
@@ -161,7 +161,7 @@ const Game = () => {
             <Button variant="hero" size="lg" onClick={() => window.location.reload()}>
               Play Again
             </Button>
-            <Button variant="neon" size="lg" onClick={() => navigate("/")}>
+            <Button variant="neon" size="lg" onClick={() => setLocation("/")} data-testid="button-main-menu">
               Main Menu
             </Button>
           </div>

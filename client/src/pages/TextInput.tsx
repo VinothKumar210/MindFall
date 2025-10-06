@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Sparkles, ArrowRight } from "lucide-react";
 
 const TextInput = () => {
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation();
   const [text, setText] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -21,7 +21,7 @@ const TextInput = () => {
     // Simulate AI processing
     setTimeout(() => {
       setIsGenerating(false);
-      navigate("/game");
+      setLocation("/game");
     }, 2000);
   };
 
@@ -67,8 +67,9 @@ const TextInput = () => {
               <Button
                 variant="outline"
                 size="lg"
-                onClick={() => navigate("/")}
+                onClick={() => setLocation("/")}
                 className="flex-1"
+                data-testid="button-back"
               >
                 Back
               </Button>
