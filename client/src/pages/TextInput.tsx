@@ -3,26 +3,46 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight, Zap, Keyboard } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 const TextInput = () => {
   const [, setLocation] = useLocation();
   const [text, setText] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [gameMode, setGameMode] = useState<"option" | "typing">("option");
+  const { toast } = useToast();
 
   const handleGenerate = async () => {
     if (text.trim().length < 50) {
-      alert("Please enter at least 50 characters of text to generate questions.");
+      toast({
+        variant: "destructive",
+        title: "Text too short",
+        description: "Please enter at least 50 characters of text to generate questions.",
+      });
       return;
     }
 
     setIsGenerating(true);
     
-    // Simulate AI processing
-    setTimeout(() => {
+    try {
+      const response = await apiRequest("/api/generate-questions", {
+        method: "POST",
+        data: { text: text.trim(), gameMode },
+      }) as { sessionId: string; questions: any[]; gameMode: string };
+
+      if (response && response.sessionId) {
+        setLocation(`/game?session=${response.sessionId}`);
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to generate questions. Please try again.",
+      });
       setIsGenerating(false);
-      setLocation("/game");
-    }, 2000);
+    }
   };
 
   return (
@@ -39,12 +59,61 @@ const TextInput = () => {
 
         <Card className="border-2 border-primary glow-primary p-6">
           <div className="space-y-4">
+            <div>
+              <label className="text-sm font-semibold mb-3 block">Game Mode</label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => setGameMode("option")}
+                  className={`p-4 rounded-lg border-2 transition-all ${
+                    gameMode === "option"
+                      ? "border-primary bg-primary/10 glow-primary"
+                      : "border-muted hover:border-primary/50"
+                  }`}
+                  data-testid="button-mode-option"
+                >
+                  <div className="flex items-center gap-3">
+                    <Zap className={`w-6 h-6 ${gameMode === "option" ? "text-primary" : "text-muted-foreground"}`} />
+                    <div className="text-left">
+                      <div className={`font-semibold ${gameMode === "option" ? "text-primary" : ""}`}>
+                        Multiple Choice
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Fast-paced A/B/C/D questions
+                      </div>
+                    </div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => setGameMode("typing")}
+                  className={`p-4 rounded-lg border-2 transition-all ${
+                    gameMode === "typing"
+                      ? "border-secondary bg-secondary/10 glow-secondary"
+                      : "border-muted hover:border-secondary/50"
+                  }`}
+                  data-testid="button-mode-typing"
+                >
+                  <div className="flex items-center gap-3">
+                    <Keyboard className={`w-6 h-6 ${gameMode === "typing" ? "text-secondary" : "text-muted-foreground"}`} />
+                    <div className="text-left">
+                      <div className={`font-semibold ${gameMode === "typing" ? "text-secondary" : ""}`}>
+                        Short Answer
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Type the exact answer
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
             <div className="relative">
               <Textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Paste your notes, articles, or study material here... (minimum 50 characters)"
                 className="min-h-[300px] text-base border-2 border-muted bg-background resize-none"
+                data-testid="textarea-study-material"
               />
               <div className="absolute bottom-3 right-3 text-sm text-muted-foreground">
                 {text.length} characters

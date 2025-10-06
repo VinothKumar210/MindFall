@@ -2,7 +2,9 @@ import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Heart, Zap, Trophy } from "lucide-react";
+import { Heart, Zap, Trophy, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import type { GameSession } from "@shared/schema";
 
 interface Question {
   id: number;
@@ -24,7 +26,17 @@ const Game = () => {
   const [gameOver, setGameOver] = useState(false);
   const [answeredQuestions, setAnsweredQuestions] = useState<number[]>([]);
 
-  // Demo questions for testing
+  // Get sessionId from URL query parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const sessionId = urlParams.get("session");
+
+  // Fetch game session from API
+  const { data: session, isLoading, isError } = useQuery<GameSession>({
+    queryKey: [`/api/session/${sessionId}`],
+    enabled: !!sessionId,
+  });
+
+  // Demo questions for testing (fallback)
   const demoQuestions = [
     {
       id: 1,
@@ -56,8 +68,23 @@ const Game = () => {
   ];
 
   useEffect(() => {
-    setQuestions(demoQuestions);
-  }, []);
+    if (session?.questions) {
+      // Transform API questions to include game properties
+      const transformedQuestions: Question[] = session.questions.map((q, index) => ({
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        answer: q.answer,
+        explanation: q.explanation,
+        y: index * -150,
+        speed: 0.5,
+      }));
+      setQuestions(transformedQuestions);
+    } else if ((!sessionId || isError) && !isLoading) {
+      // Use demo questions if no sessionId or if session fetch failed
+      setQuestions(demoQuestions);
+    }
+  }, [session, sessionId, isLoading, isError]);
 
   useEffect(() => {
     if (gameOver) return;
@@ -128,6 +155,18 @@ const Game = () => {
       handleAnswer();
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="text-center space-y-4">
+          <Loader2 className="w-16 h-16 animate-spin text-primary mx-auto" />
+          <h2 className="text-2xl font-bold gradient-text">Loading Questions...</h2>
+          <p className="text-muted-foreground">Preparing your game</p>
+        </div>
+      </div>
+    );
+  }
 
   if (gameOver) {
     return (
@@ -252,7 +291,7 @@ const Game = () => {
               className="flex-1 h-14 text-lg border-2 border-primary bg-background glow-primary"
               autoFocus
             />
-            <Button variant="game" size="lg" onClick={handleAnswer}>
+            <Button variant="game" size="lg" onClick={handleAnswer} data-testid="button-submit-answer">
               Submit
             </Button>
           </div>
