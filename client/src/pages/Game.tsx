@@ -26,6 +26,7 @@ const Game = () => {
   const [userInput, setUserInput] = useState("");
   const [gameOver, setGameOver] = useState(false);
   const [answeredQuestions, setAnsweredQuestions] = useState<number[]>([]);
+  const [isWideScreen, setIsWideScreen] = useState(window.innerWidth >= 640);
 
   // Get sessionId from URL query parameters
   const urlParams = new URLSearchParams(window.location.search);
@@ -37,9 +38,11 @@ const Game = () => {
     enabled: !!sessionId,
   });
 
-  // Helper function to generate random X position
+  // Helper function to generate random X offset in pixels
+  // Returns very small random offset that keeps cards visible even on narrow mobile viewports
   const getRandomXPosition = () => {
-    return 10 + Math.random() * 80;
+    const offsets = [-40, -20, 0, 20, 40];
+    return offsets[Math.floor(Math.random() * offsets.length)];
   };
 
   // Demo questions for testing (fallback)
@@ -75,6 +78,15 @@ const Game = () => {
       xPosition: getRandomXPosition(),
     },
   ];
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsWideScreen(window.innerWidth >= 640);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     if (session?.questions) {
@@ -272,17 +284,17 @@ const Game = () => {
         {questions.map((q) => (
           <div
             key={q.id}
-            className={`absolute w-full max-w-md transition-all duration-300 ${
+            className={`absolute w-full max-w-lg px-6 transition-all duration-300 ${
               answeredQuestions.includes(q.id) ? "opacity-30 scale-95" : "raindrop-question"
             }`}
             style={{ 
               top: `${q.y}px`,
-              left: `${q.xPosition}%`,
-              transform: 'translateX(-50%)'
+              left: '50%',
+              transform: `translateX(calc(-50% + ${isWideScreen ? q.xPosition : 0}px))`
             }}
             data-testid={`question-${q.id}`}
           >
-            <div className="relative mx-4 group">
+            <div className="relative group">
               {/* Droplet indicator */}
               <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex items-center gap-2 opacity-70">
                 <Droplet className="w-5 h-5 text-primary animate-bounce" style={{ animationDuration: '2s' }} />
