@@ -92,6 +92,57 @@ All colors MUST be HSL.
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+
+  .raindrop-question {
+    animation: raindropEntrance 0.5s ease-out;
+  }
+
+  @keyframes raindropEntrance {
+    0% {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.8) translateY(-20px);
+      filter: blur(4px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(-50%) scale(1) translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes raindrop {
+    0% {
+      transform: translateY(-100vh);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(100vh);
+      opacity: 0;
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(200%);
+    }
+  }
+
+  .animate-raindrop {
+    animation: raindrop linear infinite;
+  }
+
+  .animate-shimmer {
+    animation: shimmer 3s ease-in-out infinite;
+  }
 }
 
 @layer base {

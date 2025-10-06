@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Heart, Zap, Trophy, Loader2 } from "lucide-react";
+import { Heart, Zap, Trophy, Loader2, Droplet } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { GameSession } from "@shared/schema";
 
@@ -222,53 +222,96 @@ const Game = () => {
                   className={`w-8 h-8 ${
                     i < lives ? "fill-destructive text-destructive" : "text-muted"
                   }`}
+                  data-testid={`heart-${i}`}
                 />
               ))}
             </div>
             <div>
               <p className="text-xs text-muted-foreground">SCORE</p>
-              <p className="text-2xl font-bold text-primary">{score}</p>
+              <p className="text-2xl font-bold text-primary" data-testid="text-score">{score}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Zap className="w-6 h-6 text-accent" />
             <div>
               <p className="text-xs text-muted-foreground">COMBO</p>
-              <p className="text-2xl font-bold text-accent">{combo}x</p>
+              <p className="text-2xl font-bold text-accent" data-testid="text-combo">{combo}x</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Game Area */}
-      <div className="flex-1 relative overflow-hidden bg-gradient-to-b from-background to-card">
+      <div className="flex-1 relative overflow-hidden bg-gradient-to-b from-background via-background/95 to-card">
+        {/* Rain effect background */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {Array.from({ length: 15 }).map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-1 bg-gradient-to-b from-transparent via-primary/20 to-transparent animate-raindrop"
+              style={{
+                left: `${Math.random() * 100}%`,
+                height: `${50 + Math.random() * 50}px`,
+                animationDelay: `${Math.random() * 3}s`,
+                animationDuration: `${1 + Math.random() * 2}s`,
+              }}
+            />
+          ))}
+        </div>
+
         {questions.map((q) => (
           <div
             key={q.id}
-            className={`absolute left-1/2 -translate-x-1/2 w-full max-w-2xl transition-opacity ${
-              answeredQuestions.includes(q.id) ? "opacity-30" : ""
+            className={`absolute left-1/2 -translate-x-1/2 w-full max-w-2xl transition-all duration-300 ${
+              answeredQuestions.includes(q.id) ? "opacity-30 scale-95" : "raindrop-question"
             }`}
             style={{ top: `${q.y}px` }}
+            data-testid={`question-${q.id}`}
           >
-            <div className="bg-card border-2 border-primary rounded-lg p-6 mx-4 glow-primary">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold text-primary-foreground">
-                  {q.id}
+            <div className="relative mx-4 group">
+              {/* Droplet indicator */}
+              <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex items-center gap-2 opacity-70">
+                <Droplet className="w-5 h-5 text-primary animate-bounce" style={{ animationDuration: '2s' }} />
+                <span className="text-xs font-bold text-primary/80">Q{q.id}</span>
+              </div>
+              
+              {/* Main question card with raindrop styling */}
+              <div className="relative bg-gradient-to-br from-card via-card to-primary/5 border-2 border-primary rounded-3xl p-6 
+                            shadow-[0_0_30px_rgba(59,130,246,0.3)] 
+                            backdrop-blur-sm
+                            hover:shadow-[0_0_50px_rgba(59,130,246,0.5)]
+                            transition-all duration-300
+                            before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-br before:from-primary/10 before:to-transparent before:opacity-0 hover:before:opacity-100 before:transition-opacity before:pointer-events-none
+                            overflow-hidden">
+                {/* Animated shimmer effect */}
+                <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-3xl">
+                  <div className="absolute w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full animate-shimmer" />
                 </div>
-                <div className="flex-1">
-                  <p className="text-lg font-semibold mb-3">{q.question}</p>
-                  {q.options && (
-                    <div className="grid grid-cols-2 gap-2">
-                      {q.options.map((opt, idx) => (
-                        <div
-                          key={idx}
-                          className="text-sm text-muted-foreground bg-muted/50 rounded px-3 py-2"
-                        >
-                          {opt}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                
+                {/* Water ripple effect */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl animate-pulse" />
+                <div className="absolute bottom-0 left-0 w-32 h-32 bg-accent/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+                
+                <div className="flex items-start gap-4 relative z-10">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center font-bold text-primary-foreground shadow-lg ring-2 ring-primary/30 ring-offset-2 ring-offset-card">
+                    {q.id}
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-lg font-semibold mb-3 text-foreground/90 leading-relaxed">{q.question}</p>
+                    {q.options && (
+                      <div className="grid grid-cols-2 gap-2">
+                        {q.options.map((opt, idx) => (
+                          <div
+                            key={idx}
+                            className="text-sm text-muted-foreground bg-gradient-to-br from-muted/70 to-muted/50 rounded-xl px-3 py-2 border border-primary/10 hover:border-primary/30 transition-colors backdrop-blur-sm"
+                            data-testid={`option-${q.id}-${idx}`}
+                          >
+                            {opt}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -277,7 +320,7 @@ const Game = () => {
       </div>
 
       {/* Input Area */}
-      <div className="bg-card border-t-2 border-primary p-6">
+      <div className="bg-card border-t-2 border-primary p-6 shadow-[0_-10px_30px_rgba(0,0,0,0.3)]">
         <div className="max-w-3xl mx-auto space-y-2">
           <p className="text-sm text-muted-foreground text-center">
             Type: <span className="text-accent font-bold">[Serial] [Answer]</span> then press Enter
@@ -290,6 +333,7 @@ const Game = () => {
               placeholder="e.g., 1 B"
               className="flex-1 h-14 text-lg border-2 border-primary bg-background glow-primary"
               autoFocus
+              data-testid="input-answer"
             />
             <Button variant="game" size="lg" onClick={handleAnswer} data-testid="button-submit-answer">
               Submit
