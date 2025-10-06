@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Zap, Trophy, Brain, Target, Sparkles, ArrowRight } from "lucide-react";
+import { Zap, Trophy, Brain, Target, Sparkles, ArrowRight, FileText } from "lucide-react";
 import heroGame from "@/assets/hero-game.jpg";
 
 const Index = () => {
@@ -43,8 +43,9 @@ const Index = () => {
               Start Playing
               <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <Button variant="neon" size="xl">
-              Watch Demo
+            <Button variant="neon" size="xl" onClick={() => setLocation("/research")} data-testid="button-view-research">
+              <FileText className="w-5 h-5 mr-2" />
+              View Research
             </Button>
           </div>
 

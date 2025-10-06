@@ -1,4 +1,3 @@
 
-# IoT NetGuard
-
-IoT Network Anomaly Detection in Smart Homes Environment Using Hybrid Machine Learning Approach
+#   M i n d F a l l  
+ 
